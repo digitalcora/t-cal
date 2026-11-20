@@ -37,6 +37,17 @@ class TCal::Calendar::HTML < TCal::Calendar
     period : DatePeriod,
     starts_this_week : Bool,
     ends_this_week : Bool do
+    # https://gist.github.com/gruber/8891611 (minus "naked domain" support)
+    private URI_PATTERN = %r{
+      \bhttps?:(?:/{1,3}|[a-z0-9%])
+      (?:[^\s()<>{}\[\]]+|\([^\s()]*?\([^\s()]+\)[^\s()]*?\)|\([^\s]+?\))+
+      (?:
+        \([^\s()]*?\([^\s()]+\)[^\s()]*?\)
+        |\([^\s]+?\)
+        |[^\s`!()\[\]{};:'".,<>?«»“”‘’]
+      )
+    }ix
+
     def title : String
       ::HTML.escape(alert.service_effect)
     end
@@ -46,7 +57,11 @@ class TCal::Calendar::HTML < TCal::Calendar
     end
 
     def details : String?
-      alert.description.try { |desc| ::HTML.escape(desc).gsub("\n", "<br>") }
+      alert.description.try do |desc|
+        ::HTML.escape(desc)
+          .gsub("\n", "<br>")
+          .gsub(URI_PATTERN, %q(<a href="\0">\0</a>))
+      end
     end
 
     def image_url : String?
