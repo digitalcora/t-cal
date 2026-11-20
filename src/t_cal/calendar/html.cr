@@ -37,6 +37,7 @@ class TCal::Calendar::HTML < TCal::Calendar
     period : DatePeriod,
     starts_this_week : Bool,
     ends_this_week : Bool do
+    private HEADER_PATTERN = /(?:\A|\n).+:\n/
     # https://gist.github.com/gruber/8891611 (minus "naked domain" support)
     private URI_PATTERN = %r{
       \bhttps?:(?:/{1,3}|[a-z0-9%])
@@ -59,8 +60,9 @@ class TCal::Calendar::HTML < TCal::Calendar
     def details : String?
       alert.description.try do |desc|
         ::HTML.escape(desc)
-          .gsub("\n", "<br>")
+          .gsub(HEADER_PATTERN, %q(<b>\0</b>))
           .gsub(URI_PATTERN, %q(<a href="\0">\0</a>))
+          .gsub("\n", "<br>")
       end
     end
 
