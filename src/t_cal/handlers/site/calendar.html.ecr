@@ -32,6 +32,17 @@
       <div class="month" data-page="<%= month_index %>">
         <h2 class="month-label"><%= month.title %></h2>
 
+        <% unless month.weeks.any?(&.events.present?) %>
+          <div class="month-info">
+            <div>ℹ️</div>
+            <div>
+              No disruptions scheduled for
+              <% if same_month?(@today, month.start) %>the rest of<% end %>
+              this month.
+            </div>
+          </div>
+        <% end %>
+
         <div class="day-labels">
           <% month.weeks.first.days.each do |date| %>
             <div class="day-label"><%= date.day_of_week.to_s[0..2] %></div>

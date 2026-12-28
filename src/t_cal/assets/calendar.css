@@ -1,5 +1,7 @@
 #calendar {
   --border-muted: 1px solid var(--borderColor-muted);
+  --event-padding: 2px;
+  --event-radius: 4px;
 }
 
 #calendar h2 {
@@ -31,6 +33,18 @@
 #calendar .day-label {
   color: var(--borderColor-muted);
   text-align: center;
+}
+
+#calendar .month-info {
+  background-color: var(--bgColor-event);
+  color: var(--fgColor-default);
+
+  border-radius: var(--event-radius);
+  margin: 2px 0;
+  padding: var(--event-padding);
+
+  display: flex;
+  gap: var(--event-padding);
 }
 
 /* Week grids */
@@ -102,7 +116,7 @@
   background-color: var(--bg-color);
 
   margin: 2px 0 2px 1px;
-  padding: 2px;
+  padding: var(--event-padding);
 
   cursor: pointer;
   user-select: none;
@@ -117,14 +131,14 @@
 }
 
 #calendar .event.starts-this-week {
-  border-top-left-radius: 4px;
-  border-bottom-left-radius: 4px;
+  border-top-left-radius: var(--event-radius);
+  border-bottom-left-radius: var(--event-radius);
   margin-left: 4px;
 }
 
 #calendar .event.ends-this-week {
-  border-top-right-radius: 4px;
-  border-bottom-right-radius: 4px;
+  border-top-right-radius: var(--event-radius);
+  border-bottom-right-radius: var(--event-radius);
   margin-right: 2px;
 }
 
