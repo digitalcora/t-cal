@@ -15,9 +15,9 @@ struct Date
     {year, month, day} <=> {other.year, other.month, other.day}
   end
 
-  # See `Time#at_beginning_of_sunday_week`.
-  def at_beginning_of_sunday_week : self
-    to_time.at_beginning_of_sunday_week.to_date
+  # See `Time#at_beginning_of_week`.
+  def at_beginning_of_week(start_day : Time::DayOfWeek = :monday) : self
+    to_time.at_beginning_of_week(start_day).to_date
   end
 
   # See `Time#day_of_week`.

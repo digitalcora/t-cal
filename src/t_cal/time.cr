@@ -2,17 +2,6 @@ require "./date"
 
 # Additions to the standard library's `Time` module.
 struct Time
-  # Same as `#at_beginning_of_week` but treats Sunday as the start of the week.
-  def at_beginning_of_sunday_week : self
-    shift(days: 1).at_beginning_of_week.shift(days: -1)
-  end
-
-  # Same as `#calendar_week`, but Sundays are considered part of the following
-  # week.
-  def sunday_week : {Int32, Int32}
-    shift(days: 1).calendar_week
-  end
-
   # Gets the date of this time as a `Date`.
   def to_date : Date
     Date.new(date)
@@ -24,9 +13,10 @@ struct Time
   end
 
   enum DayOfWeek
-    # Returns the index of this day where 1 is Sunday and 7 is Saturday.
-    def sunday_value : Int32
-      (value % 7) + 1
+    # Overload of `#value` that allows specifying what day weeks are considered
+    # to start on.
+    def value(start_day : Time::DayOfWeek) : Int32
+      (value - start_day.value) % 7 + 1
     end
   end
 end

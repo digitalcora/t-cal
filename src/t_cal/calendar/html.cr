@@ -8,6 +8,8 @@ require "../v3_api/alert"
 # Converts a collection of MBTA Alerts into a form convenient for rendering a
 # month-view HTML calendar using CSS grids.
 class TCal::Calendar::HTML < TCal::Calendar
+  private WEEK_START = Time::DayOfWeek::Sunday
+
   getter months : Array(Month)
 
   # Represents a view of all weeks in a month. `start` is the first day of the
@@ -36,7 +38,8 @@ class TCal::Calendar::HTML < TCal::Calendar
     colors : Calendar::RouteColors?,
     period : DatePeriod,
     starts_this_week : Bool,
-    ends_this_week : Bool do
+    ends_this_week : Bool,
+    week_start : Time::DayOfWeek do
     private HEADER_PATTERN = /(?:\A|\n).+:\n/
     # https://gist.github.com/gruber/8891611 (minus "naked domain" support)
     private URI_PATTERN = %r{
@@ -80,7 +83,7 @@ class TCal::Calendar::HTML < TCal::Calendar
 
     # The 1-based grid column the event starts on.
     def start_column : Int32
-      period.start.day_of_week.sunday_value
+      period.start.day_of_week.value(week_start)
     end
 
     # The 1-based grid column the event ends on.
@@ -90,7 +93,7 @@ class TCal::Calendar::HTML < TCal::Calendar
     # `8` despite the grid only being expected to contain 7 columns. This is in
     # line with the behavior of `grid-column-end` in CSS.
     def end_column : Int32
-      value = period.end.day_of_week.sunday_value
+      value = period.end.day_of_week.value(week_start)
       value == 1 ? 8 : value
     end
 
@@ -120,7 +123,7 @@ class TCal::Calendar::HTML < TCal::Calendar
 
     events = @alerts.flat_map do |alert, date_periods, route_colors|
       date_periods
-        .map(&.split_at_sunday)
+        .map(&.split_at(WEEK_START))
         .flat_map do |periods|
           periods.map do |period|
             Event.new(
@@ -129,6 +132,7 @@ class TCal::Calendar::HTML < TCal::Calendar
               period: period,
               starts_this_week: period == periods[0],
               ends_this_week: period == periods[-1],
+              week_start: WEEK_START,
             )
           end
         end
@@ -136,12 +140,13 @@ class TCal::Calendar::HTML < TCal::Calendar
 
     min = [today, events.min_of?(&.period.start)].compact.min
     max = [today.shift(days: 1), events.max_of?(&.period.end)].compact.max
-    events_by_week = events.group_by(&.period.start.at_beginning_of_sunday_week)
+    events_by_week =
+      events.group_by(&.period.start.at_beginning_of_week(WEEK_START))
 
     @months = DatePeriod.new(min, max).each_month.map do |month_start|
       month = DatePeriod.new(month_start, month_start.shift(months: 1))
 
-      weeks = month.each_sunday_week.map do |week_start|
+      weeks = month.each_week(WEEK_START).map do |week_start|
         events = (events_by_week[week_start]? || Array(Event).new)
 
         Week.new(

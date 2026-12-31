@@ -44,13 +44,13 @@ module TCal
       end
     end
 
-    # Iterates over each week in the interval, `#at_beginning_of_sunday_week`.
+    # Iterates over each week in the interval, `#at_beginning_of_week`.
     # Includes the weeks containing both the start and end of the interval.
     # Note since the end time is exclusive, if it is exactly at the beginning
     # of a week, that week will not be included.
-    def each_sunday_week : Iterator(Time)
-      next_time = @start.at_beginning_of_sunday_week
-      last_time = @end.at_beginning_of_sunday_week
+    def each_week(start_day : Time::DayOfWeek = :monday) : Iterator(Time)
+      next_time = @start.at_beginning_of_week(start_day)
+      last_time = @end.at_beginning_of_week(start_day)
 
       if last_time == @end
         last_time = last_time.shift(weeks: -1)
@@ -81,12 +81,14 @@ module TCal
       new(new_start, new_end)
     end
 
-    # Splits this period at Saturday/Sunday boundaries.
-    def split_at_sunday : Array(self)
-      next_week = @start.shift(weeks: 1).at_beginning_of_sunday_week
+    # Splits this period at week boundaries.
+    def split_at(start_day : Time::DayOfWeek = :monday) : Array(self)
+      next_week = @start.shift(weeks: 1).at_beginning_of_week(start_day)
+      start_week = @start.at_beginning_of_week(start_day)
+      end_week = @end.at_beginning_of_week(start_day)
 
-      if @start.sunday_week != @end.sunday_week && @end != next_week
-        [new(@start, next_week)] + new(next_week, @end).split_at_sunday
+      if start_week != end_week && @end != next_week
+        [new(@start, next_week)] + new(next_week, @end).split_at(start_day)
       else
         [self]
       end
